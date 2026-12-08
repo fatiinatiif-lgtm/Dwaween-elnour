@@ -11,13 +11,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: فك ملف التعديلات (zip)
+        run: |
+          for z in ./*.zip; do
+            [ -f "$z" ] || continue
+            echo "فك: $z"
+            rm -rf _unz
+            mkdir -p _unz
+            unzip -o -q "$z" -d _unz
+            src=_unz
+            # لو الزيب فيه مجلد واحد بالداخل ندخل عليه
+            if [ "$(ls -A _unz | wc -l)" = "1" ] && [ -d "_unz/$(ls _unz)" ]; then
+              src="_unz/$(ls _unz)"
+            fi
+            cp -rf "$src"/. .
+            rm -rf _unz
+          done
+
       - name: ترتيب الملفات
         run: |
           mkdir -p lib assets/images assets/icons assets/fonts
-          mv -f *.dart lib/
-          mv -f green_dome.jpg assets/images/
-          mv -f app_icon.png assets/icons/
-          mv -f *.ttf assets/fonts/
+          find . -maxdepth 1 -name '*.dart' -exec mv -f {} lib/ \;
+          find . -maxdepth 1 -name '*.jpg' -exec mv -f {} assets/images/ \;
+          find . -maxdepth 1 -name '*.png' -exec mv -f {} assets/icons/ \;
+          find . -maxdepth 1 -name '*.ttf' -exec mv -f {} assets/fonts/ \;
 
       - uses: actions/setup-java@v4
         with:
